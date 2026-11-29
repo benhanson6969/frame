@@ -114,6 +114,45 @@ app.get('/api/img', async (req, res) => {
   } catch (e) { res.status(502).end(); }
 });
 
+// ── ICE servers for calls (STUN + TURN) ──
+// STUN alone only works when both people are on easy networks. TURN relays the
+// call when a direct path is impossible (mobile data, different Wi-Fi, office
+// firewalls). Set ONE of these on Render:
+//   • Metered / Open Relay (20 GB free a month): METERED_DOMAIN + METERED_API_KEY
+//   • Cloudflare (1,000 GB free a month):       CF_TURN_KEY_ID + CF_TURN_API_TOKEN
+//   • Any TURN server:                          TURN_URLS + TURN_USERNAME + TURN_CREDENTIAL
+const STUN_SERVERS = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+let iceCache = { at: 0, data: null };
+async function getIceServers() {
+  if (iceCache.data && Date.now() - iceCache.at < 3 * 3600e3) return iceCache.data;
+  const env = k => (process.env[k] || '').trim();
+  let turn = [], source = '';
+  try {
+    if (env('CF_TURN_KEY_ID') && env('CF_TURN_API_TOKEN')) {
+      const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(env('CF_TURN_KEY_ID'))}/credentials/generate-ice-servers`, {
+        method: 'POST', headers: { Authorization: 'Bearer ' + env('CF_TURN_API_TOKEN'), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ttl: 86400 }), signal: AbortSignal.timeout(8000)
+      });
+      const d = await r.json();
+      const list = Array.isArray(d.iceServers) ? d.iceServers : (d.iceServers ? [d.iceServers] : []);
+      turn = list.filter(x => x && x.username); source = 'cloudflare';
+    } else if (env('METERED_DOMAIN') && env('METERED_API_KEY')) {
+      const dom = env('METERED_DOMAIN').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+      const r = await fetch(`https://${dom}/api/v1/turn/credentials?apiKey=${encodeURIComponent(env('METERED_API_KEY'))}`, { signal: AbortSignal.timeout(8000) });
+      const d = await r.json();
+      turn = (Array.isArray(d) ? d : []).filter(x => x && x.username); source = 'metered';
+    } else if (env('TURN_URLS') && env('TURN_USERNAME')) {
+      turn = [{ urls: env('TURN_URLS').split(',').map(x => x.trim()).filter(Boolean), username: env('TURN_USERNAME'), credential: env('TURN_CREDENTIAL') }];
+      source = 'custom';
+    }
+  } catch (e) { console.log('[Calls] TURN lookup failed:', e.message); }
+  const data = { iceServers: [...STUN_SERVERS, ...turn], relay: turn.length > 0, source };
+  if (turn.length) iceCache = { at: Date.now(), data };            // keep retrying until TURN works
+  return data;
+}
+app.get('/api/ice', async (req, res) => { res.set('Cache-Control', 'no-store'); res.json(await getIceServers()); });
+getIceServers().then(d => console.log(d.relay ? `[Calls] TURN relay ready ✓ (${d.source})` : '[Calls] No TURN server set — calls between different networks may fail. Add METERED_DOMAIN + METERED_API_KEY (or CF_TURN_KEY_ID + CF_TURN_API_TOKEN) on Render.'));
+
 app.get('/api/push/key', (req, res) => res.json({ key: VAPID_PUBLIC }));
 
 app.get('/robots.txt', (req, res) => {

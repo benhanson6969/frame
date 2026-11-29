@@ -1,3 +1,7 @@
+# Frame v22.1
+
+- **Uses fewer AudD requests**: at most one early try per song (after 5 seconds), and none on slow connections. A song now costs 1 or 2 AudD requests instead of up to 3, so your AudD balance lasts longer.
+
 # Frame v22
 
 - **Only Frame's controls on full songs**: YouTube's own progress bar, time and buttons are hidden (official player setting). The song is controlled only with Frame's progress bar, time (0:42 / 3:28) and ⏮ ⏯ ⏭ buttons. YouTube's keyboard shortcuts, fullscreen button and pop-up notes are turned off too.

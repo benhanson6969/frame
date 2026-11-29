@@ -2136,10 +2136,10 @@ function netProfile(){
   const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
   const et=c?.effectiveType||'',dl=c?.downlink||0;
   if(c?.saveData||netMeasuredSlow||/(^|-)2g/.test(et)||(dl&&dl<0.7))
-    return {name:'slow',rate:8000,early:[6],len:8};       // tiny clip, one early try
+    return {name:'slow',rate:8000,early:[],len:8};        // tiny clip, final try only
   if(et==='3g'||(dl&&dl<3))
-    return {name:'ok',rate:11025,early:[4.5],len:10};
-  return {name:'fast',rate:16000,early:[3.5,6.5],len:12}; // try very early, twice
+    return {name:'ok',rate:11025,early:[5],len:10};
+  return {name:'fast',rate:16000,early:[5],len:12};      // one early try (saves AudD requests)
 }
 function drawViz(){
   const c=document.getElementById('music-viz'),ctx=c.getContext('2d');

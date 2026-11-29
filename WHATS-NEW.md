@@ -1,3 +1,17 @@
+# Frame v22
+
+- **Only Frame's controls on full songs**: YouTube's own progress bar, time and buttons are hidden (official player setting). The song is controlled only with Frame's progress bar, time (0:42 / 3:28) and ⏮ ⏯ ⏭ buttons. YouTube's keyboard shortcuts, fullscreen button and pop-up notes are turned off too.
+
+# Frame v21
+
+- **Calls work across any network**: Frame now uses a TURN relay (Metered Open Relay or Cloudflare) when a direct connection is impossible, e.g. one person on mobile data and the other on Wi-Fi. Before, only STUN was used, so video and sound often didn't reach the other person.
+- Connection signals that arrive early are kept until they can be used (they used to be lost).
+- If the network drops or changes during a call, Frame reconnects by itself and shows "Connecting the call…".
+- Clearer voice (echo cancellation, noise suppression, auto volume) and lighter video (640×480, 24 fps) that works better on mobile data.
+- Video calls no longer play the other person's sound twice.
+- If the browser blocks sound, Frame asks you to tap once to hear the call.
+- New settings: `METERED_DOMAIN` + `METERED_API_KEY`, or `CF_TURN_KEY_ID` + `CF_TURN_API_TOKEN`.
+
 # Frame v20
 
 - **New artist page (design A)**: big banner photo with the artist's name, number of songs, fans and albums; **Play all**, **Shuffle** and **Previews** buttons; tabs for **All songs**, **Albums**, **Singles** and **Similar** artists.

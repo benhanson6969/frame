@@ -83,6 +83,12 @@ app.use((req, res, next) => {
   res.redirect(301, to + req.originalUrl);
 });
 app.get(['/', '/index.html'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(renderIndex(req)); });
+// About page (rich text for Google), served with the real site address like the home page
+let aboutTpl = null;
+app.get(['/about', '/about.html'], (req, res) => {
+  if (!aboutTpl || process.env.NODE_ENV !== 'production') aboutTpl = fsSeo.readFileSync(pathSeo.join(__dirname, 'public', 'about.html'), 'utf8');
+  res.set('Cache-Control', 'no-cache'); res.type('html').send(aboutTpl.split(DEFAULT_SITE).join(siteUrl(req)));
+});
 // Terms & Privacy: fill in the contact email from CONTACT_EMAIL (.env / Render).
 const legalCache = {};
 app.get(['/terms.html', '/privacy.html'], (req, res) => {
@@ -161,7 +167,7 @@ app.get('/robots.txt', (req, res) => {
 app.get('/sitemap.xml', (req, res) => {
   const b = siteUrl(req), d = new Date().toISOString().slice(0, 10);
   const u = (p, pr) => `  <url><loc>${b}${p}</loc><lastmod>${d}</lastmod><changefreq>weekly</changefreq><priority>${pr}</priority></url>`;
-  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u('/', '1.0')}\n${u('/terms.html', '0.3')}\n${u('/privacy.html', '0.3')}\n</urlset>\n`);
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${u('/', '1.0')}\n${u('/about', '0.8')}\n${u('/terms.html', '0.3')}\n${u('/privacy.html', '0.3')}\n</urlset>\n`);
 });
 app.get('/healthz', (req, res) => res.send('ok'));
 

@@ -1,3 +1,9 @@
+# Frame v23
+
+- **New video call layout (design G)**: the person you call fills the whole screen, and you appear in a small card in the top-right corner. Controls sit in a rounded glass bar at the bottom. The call time is small and shown under your own card, on both phones. On a computer, the other person stays big in the middle.
+- **About page for Google** at `/about`: a full description of Frame in English, Kinyarwanda and French (private chat that disappears, voice and video calls, Frame Music, full songs, artist pages), how it works, and a FAQ that Google can show in search results. Added to the sitemap and linked from the home page, Terms and Privacy.
+- More details in the search data (structured data) and a short description for search engines that don't run JavaScript.
+
 # Frame v22.1
 
 - **Uses fewer AudD requests**: at most one early try per song (after 5 seconds), and none on slow connections. A song now costs 1 or 2 AudD requests instead of up to 3, so your AudD balance lasts longer.
